@@ -278,8 +278,12 @@ def main():
             combined_file = "billing_regression_data.sql"
             merge_sql_files([pre_api_dump_file, reg_dump_file], combined_file)
 
-            # 4. Done
-            print(f"  Done. \n  - Pre-API backup: {pre_api_dump_file}\n  - Regression backup: {reg_dump_file}\n  - Combined file: {combined_file}")
+            # 4. Cleanup intermediate files
+            clean_file(pre_api_dump_file)
+            clean_file(reg_dump_file)
+
+            # 5. Done
+            print(f"  Done. \n  - Regression backup: {combined_file}")
             
         else:
             print("\n--- Step 4: Rejected (Rollback) ---")

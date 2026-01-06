@@ -1,15 +1,17 @@
 # Integration Test Helper
 
-A utility for managing database states during local integration testing. It automates the process of backing up data, triggering API calls, and handling regression datasets based on user approval.
+A specialized utility for managing database states during specific local integration testing scenarios. It automates the process of backing up data, triggering API calls, and generating a single regression dataset based on user approval.
+
+> **Note**: This tool is designed for limited use cases where capturing a "before & after" state of the database is required to create regression test data.
 
 ## Workflow
 
-1.  **Backup**: Snapshot configured tables to a local file.
-2.  **Execution**: Trigger the defined API endpoint.
-3.  **Review**: Pause for manual verification of database changes.
+1.  **Backup**: Snapshots configured tables temporarily.
+2.  **Execution**: Triggers the defined API endpoint.
+3.  **Review**: Pauses for manual verification of database changes.
 4.  **Decision**:
-    *   **Approve**: Persists the new state as a regression dataset (`billing_regression_data.sql`).
-    *   **Reject**: Rolls back the database to the pre-execution state.
+    *   **Approve**: Merges the "before" and "after" states into a single regression dataset (`billing_regression_data.sql`) and cleans up temporary files.
+    *   **Reject**: Rolls back the database to the pre-execution state and cleans up.
 
 ## Setup
 
