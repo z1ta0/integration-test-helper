@@ -1,0 +1,30 @@
+{
+    "db": {
+        "user": "root",
+        "password": "YOUR_PASSWORD_HERE",
+        "host": "127.0.0.1",
+        "database": "your_db_name",
+        "port": 3306
+    },
+    "mysql_bin_dir": "/usr/local/mysql/bin/",
+    "api": {
+        "url_template": "http://localhost:8080/api/endpoint/{id}",
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "path_variables": {
+            "id": "123"
+        },
+        "query_params": {
+            "dry_run": "true"
+        },
+        "body": {
+            "key": "value"
+        }
+    },
+    "tables": [
+        "table1",
+        "table2"
+    ]
+}
