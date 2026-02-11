@@ -197,34 +197,60 @@ def merge_sql_files(files, output_file):
     except Exception as e:
         print(f"  Error merging files: {e}")
 
+def substitute_variables_recursive(data, variables):
+    """Recursively substitutes variables in data (dict, list, or str)."""
+    if not variables:
+        return data
+        
+    if isinstance(data, str):
+        try:
+            return data.format(**variables)
+        except (IndexError, ValueError, KeyError):
+            return data
+    elif isinstance(data, list):
+        return [substitute_variables_recursive(item, variables) for item in data]
+    elif isinstance(data, dict):
+        return {k: substitute_variables_recursive(v, variables) for k, v in data.items()}
+    else:
+        return data
+
 def call_api():
     print("--- Step 2: Calling API ---")
     
-    # 1. Format URL
+    # 1. Prepare Variables
+    path_vars = API_CONFIG.get('path_variables', {})
+
+    # 2. Format URL
     url = API_CONFIG['url_template']
-    if API_CONFIG.get('path_variables'):
-        url = url.format(**API_CONFIG['path_variables'])
+    if path_vars:
+        url = url.format(**path_vars)
     
-    # 2. Method
+    # 3. Method
     method = API_CONFIG['method'].upper()
     
     print(f"  {method} {url}")
     if API_CONFIG.get('query_params'):
         print(f"  Params: {API_CONFIG['query_params']}")
-    if API_CONFIG.get('body'):
-        print(f"  Body: {API_CONFIG['body']}")
+
+    # 4. Prepare Body (Handle List or Dict and Variable Substitution)
+    body = API_CONFIG.get('body')
+    if body:
+        body = substitute_variables_recursive(body, path_vars)
+        print(f"  Body: {body}")
         
     try:
         response = requests.request(
             method=method,
             url=url,
             params=API_CONFIG.get('query_params'),
-            json=API_CONFIG.get('body'),
+            json=body,
             headers=API_CONFIG.get('headers')
         )
         
         print(f"  Response Status: {response.status_code}")
-        # print(f"  Response Body: {response.text}")
+        print(f"  Response Body: {response.text}")
+
+        
     except Exception as e:
         print(f"  API Call Failed: {e}")
         res = input("  API call failed. Continue? (y/n) ")
